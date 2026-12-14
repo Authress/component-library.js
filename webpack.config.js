@@ -9,6 +9,7 @@ import path from 'path';
 import glob from 'glob';
 import fs from 'fs-extra';
 import * as url from 'url';
+import { registerMockDevicesApi } from './mocks/mockDevicesApi.js';
 
 const packageData = await fs.readJSON('./package.json');
 const babelConfig = await fs.readJSON('./babel.config.json');
@@ -69,6 +70,7 @@ export default {
   devServer: {
     port: 8080,
     hot: true,
+    before: registerMockDevicesApi,
   },
   module: {
     rules: [

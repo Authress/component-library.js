@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, minimum-scale=1, initial-scale=1, user-scalable=yes">
+    <title>MFA Devices Demo</title>
+    <script>
+      // Unsigned static tokens so the login client considers the user logged in on localhost. The device list is served by the webpack dev server.
+      const encode = value => btoa(JSON.stringify(value)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      const idToken = `${encode({ alg: 'none' })}.${encode({ iss: 'http://localhost:8080', sub: 'user-demo', exp: 4102444800 })}.`;
+      document.cookie = `user=${idToken}; path=/`;
+      document.cookie = 'authorization=demo-access-token; path=/';
+    </script>
+  </head>
+
+  <body>
+    <authress-mfa-devices></authress-mfa-devices>
+    <script>
+      // The component caps the device list at 300px and scrolls, which hides most of the demo devices, so lift the cap for this page only.
+      window.addEventListener('load', () => {
+        const lifted = new CSSStyleSheet();
+        lifted.replaceSync('.device-list-wrapper { max-height: none !important; }');
+        const component = document.querySelector('authress-mfa-devices');
+        const root = component.shadowRoot || document;
+        root.adoptedStyleSheets = [...root.adoptedStyleSheets, lifted];
+      });
+    </script>
+  </body>
+
+</html>
