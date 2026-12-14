@@ -22,6 +22,8 @@ function getLoginClient() {
   return cachedLoginClient;
 }
 
+const POST_QUANTUM_ALGORITHMS = ['ML-DSA-44', 'ML-DSA-65', 'ML-DSA-87'];
+
 const states = {
   LOADING: 'LOADING',
   LIST: 'LIST',
@@ -495,6 +497,25 @@ export default class MfaDevices extends LitElement {
     </div>`;
   }
 
+  isPostQuantumDevice(device) {
+    return device.type === 'WebAuthN' && POST_QUANTUM_ALGORITHMS.includes(device.webAuthnAlgorithm);
+  }
+
+  quantumBadge(algorithm) {
+    const description = `Signed with a post-quantum algorithm (${algorithm})`;
+    return html`
+      <span class="quantum-badge alert-primary d-inline-flex align-items-center px-1 rounded-pill" title="${description}" aria-label="${description}"
+        style="font-size: 0.65625em; line-height: 1.5; color: var(--bs-alert-color); background-color: var(--bs-alert-bg); border: 1px solid var(--bs-alert-border-color);">
+        <svg aria-hidden="true" style="height: 1em; width: 1em; margin-right: 0.25em;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <ellipse cx="12" cy="12" rx="10" ry="4"></ellipse>
+          <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"></ellipse>
+          <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"></ellipse>
+          <circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"></circle>
+        </svg>
+        <span>PQC</span>
+      </span>`;
+  }
+
   deviceDisplay(device, displayTrash = false) {
     return html`
       <div class="device d-flex align-items-center justify-content-between p-3" style="border-color: var(--info); box-shadow: 2px 2px 10px 5px var(--brand-color--bg-shadow);">
@@ -509,6 +530,7 @@ export default class MfaDevices extends LitElement {
           <div class="d-flex d-md-block align-items-center">
             <div>${device.name}</div>
             <small class="d-none d-md-block" style="color: var(--brand-color--accent);">${device.deviceId}</small>
+            ${this.isPostQuantumDevice(device) ? html`<div class="ms-2 ms-md-0">${this.quantumBadge(device.webAuthnAlgorithm)}</div>` : ''}
           </div>
         </div>
         ${displayTrash && html`
